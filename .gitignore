@@ -1,0 +1,6 @@
+node_modules
+dist
+dist-single
+android/out
+signing
+__pycache__
