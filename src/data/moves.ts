@@ -1,0 +1,9 @@
+/** Which 3D movement shows each exercise. The files are put in public/3d by tools/moves.mjs. */
+export const MOVE: Record<string, string> = {
+  'Bench press': 'barbell-bench-press', 'Incline dumbbell press': 'dumbbell-incline-bench-press', 'Dumbbell press': 'dumbbell-bench-press', 'Push-up': 'push-up', 'Cable fly': 'cable-pec-fly', 'Dips': 'parallel-bar-dips',
+  'Overhead press': 'barbell-overhead-press', 'Dumbbell shoulder press': 'dumbbell-seated-overhead-press', 'Lateral raise': 'dumbbell-lateral-raise', 'Rear delt fly': 'dumbbell-rear-delt-fly', 'Face pull': 'cable-rope-face-pulls', 'Shrug': 'dumbbell-shrug',
+  'Deadlift': 'barbell-deadlift', 'Romanian deadlift': 'barbell-romanian-deadlift', 'Back extension': 'back-extension', 'Pull-up': 'pull-ups', 'Lat pulldown': 'lat-pulldown', 'Barbell row': 'barbell-bent-over-row', 'Dumbbell row': 'dumbbell-row-unilateral', 'Seated cable row': 'machine-seated-cable-row',
+  'Barbell curl': 'barbell-curl', 'Dumbbell curl': 'dumbbell-curl', 'Hammer curl': 'dumbbell-hammer-curl', 'Skull crusher': 'ez-bar-skullcrusher', 'Rope pushdown': 'cable-rope-pushdown', 'Overhead triceps extension': 'dumbbell-seated-overhead-tricep-extension', 'Wrist curl': 'dumbbell-wrist-curl', 'Farmer’s carry': 'dumbbell-farmer-carry',
+  'Back squat': 'barbell-squat', 'Front squat': 'front-squat', 'Goblet squat': 'dumbbell-goblet-squat', 'Leg press': 'machine-leg-press', 'Lunge': 'forward-lunge', 'Bulgarian split squat': 'dumbbell-bulgarian-split-squat', 'Leg extension': 'machine-leg-extension', 'Leg curl': 'lying-leg-curl', 'Hip thrust': 'barbell-hip-thrust', 'Adductor machine': 'machine-hip-adduction', 'Calf raise': 'standing-calf-raise-machine',
+  'Plank': 'front-plank-on-elbows', 'Hanging leg raise': 'hanging-leg-raise', 'Cable crunch': 'kneeling-cable-crunch', 'Russian twist': 'bodyweight-russian-twist', 'Side plank': 'elbow-side-plank',
+};
