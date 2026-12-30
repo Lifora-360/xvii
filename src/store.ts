@@ -15,7 +15,7 @@ export type Study = { exam: string; target: number; optional: { name: string; to
 export type S = {
   v: 1; name: string; ready: boolean; sample: boolean; xp: number; seenLevel: number;
   mods: { world: boolean; body: boolean; study: boolean; maps: boolean };
-  look: { world: string; motion: boolean };
+  look: { world: string; motion: boolean; word?: string };
   habits: Habit[]; events: Ev[]; tasks: Task[]; days: Record<string, Day>;
   targets: { water: number; sleep: number; move: number; steps: number; protein: number; pages: number };
   book: string; since: { id: string; name: string; from: string; best: number }[]; nodes: Node[];

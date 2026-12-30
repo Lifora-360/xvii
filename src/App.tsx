@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fromIso, today } from './dates';
 import { doUndo, fresh, level, onToast, replace, sample, set, useS } from './store';
 import { SceneView, slotNow, SLOTS } from './scenes/SceneView';
+import { Aurora } from './scenes/Aurora';
 import { Icon } from './ui/bits';
 import { Today, greet } from './pages/Today'; import { Week } from './pages/Week'; import { Year } from './pages/Year'; import { Maps } from './pages/Maps'; import { World, useSlot, worldNow } from './pages/World'; import { Body } from './pages/Body'; import { Study } from './pages/Study'; import { Me, Mods } from './pages/Me'; import { Door } from './pages/Account'; import { useCloud } from './cloud';
 const P = ['today', 'world', 'week', 'body', 'study', 'maps', 'year', 'me'], hash = () => { const h = location.hash.slice(1); return P.includes(h) ? h : 'today'; };
@@ -12,7 +13,7 @@ export function App() {
   if (c.on && !c.me) return <><Door /><Toast /></>; if (c.on && !s.ready && c.status === 'busy') return <div className="wait" role="status">XVII</div>;
   if (!s.ready) return <><Hello /><Toast /></>;
   const main = items.slice(0, 4), rest = items.slice(4);
-  return <><div className="amb" aria-hidden="true"><i /><i /></div><header className="bar"><button className="logo" onClick={() => go('today')} aria-label="XVII, home">XVII</button><nav aria-label="Main">{items.map(([k, n]) => <button key={k} aria-current={page === k ? 'page' : undefined} onClick={() => go(k)}><Icon n={k} s={17} />{n}</button>)}</nav></header>
+  return <>{look === 'glow' && <Aurora motion={s.look.motion} />}<header className="bar"><button className="logo" onClick={() => go('today')} aria-label="XVII, home">XVII</button><nav aria-label="Main">{items.map(([k, n]) => <button key={k} aria-current={page === k ? 'page' : undefined} onClick={() => go(k)}><Icon n={k} s={17} />{n}</button>)}</nav></header>
     <div className="page" key={page}>{page === 'today' ? <Today go={go} /> : page === 'week' ? <Week /> : page === 'year' ? <Year /> : page === 'maps' ? <Maps /> : page === 'world' ? <World /> : page === 'body' ? <Body /> : page === 'study' ? <Study /> : <Me />}</div>
     <nav className="dock" aria-label="Main">{main.map(([k, n]) => <button key={k} aria-current={page === k ? 'page' : undefined} onClick={() => go(k)}><Icon n={k} s={22} />{n}</button>)}<button aria-expanded={menu} aria-current={rest.some(r => r[0] === page) ? 'page' : undefined} onClick={() => setMenu(!menu)}><Icon n={rest.find(r => r[0] === page)?.[0] || 'more'} s={22} />{rest.find(r => r[0] === page)?.[1] || 'More'}</button></nav>
     {menu && <div className="veil low" onPointerDown={e => e.target === e.currentTarget && setMenu(false)}><div className="more">{rest.map(([k, n]) => <button key={k} onClick={() => go(k)}><Icon n={k} s={24} />{n}</button>)}</div></div>}<Toast /><LevelUp /></>;
