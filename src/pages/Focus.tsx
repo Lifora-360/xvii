@@ -1,0 +1,22 @@
+import { useState } from 'react';
+import { DAYS, dow, lastN, shortDate, today, weekStart } from '../dates';
+import { chime, leftMs, mmss, pause, resume, start, stop, useFocus } from '../focus';
+import { eventsOn, set, useS } from '../store';
+import { Icon, Ring } from '../ui/bits';
+const hm = (m: number) => m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`;
+export function Focus() {
+  const s = useS(), r = useFocus(), T = today(), [min, setMin] = useState(25), [what, setWhat] = useState(''), [snd, setSnd] = useState(chime.get()), [more, setMore] = useState(false);
+  const plans = [...new Set([...eventsOn(s, T).filter(e => !e.done[T]).map(e => e.title), ...s.tasks.filter(t => !t.done && (t.top === T || t.date && t.date <= T)).map(t => t.title)])].slice(0, 8), sum = (f: (d: string) => boolean) => s.focus.reduce((a, x) => a + (f(x.date) ? x.min : 0), 0), w = weekStart(T), d14 = lastN(14), by = d14.map(d => sum(x => x === d)), top = Math.max(60, ...by), hist = [...s.focus].reverse().slice(0, more ? 60 : 6);
+  const left = r ? leftMs(r) : min * 6e4;
+  return <main className="focus"><header className="wh"><h1>Focus</h1></header>
+    <section className="card ftime"><Ring v={r ? left / (r.min * 6e4) : 1} size={270} w={9} className={r && r.left === undefined ? 'live' : ''}><div role="timer" aria-label="Time left"><b>{mmss(left)}</b><small>{r ? r.left !== undefined ? 'Paused' : r.what || 'Stay with it' : what || 'One thing at a time'}</small></div></Ring>
+      {r ? <div className="row ctr">{r.left !== undefined ? <button className="solid" onClick={resume}>Carry on</button> : <button className="solid" onClick={pause}>Pause</button>}<button className="ghost" onClick={() => stop(true)}>Stop and save</button><button className="link" onClick={() => stop(false)}>Don’t save</button></div>
+        : <><div className="row ctr" role="group" aria-label="Minutes">{[25, 50, 90].map(m => <button key={m} className={'chip big' + (min === m ? ' on' : '')} aria-pressed={min === m} onClick={() => setMin(m)}>{m} min</button>)}<div className="pm"><button aria-label="5 minutes less" onClick={() => setMin(m => Math.max(5, m - 5))}><Icon n="minus" s={16} /></button><button aria-label="5 minutes more" onClick={() => setMin(m => Math.min(180, m + 5))}><Icon n="plus" s={16} /></button></div></div>
+          <input id="fwhat" value={what} onChange={e => setWhat(e.target.value)} placeholder="What will you work on?" aria-label="What will you work on?" maxLength={80} autoComplete="off" />{plans.length > 0 && <div className="row ctr fpl" role="group" aria-label="From today’s plan">{plans.map(p => <button key={p} className={'chip' + (what === p ? ' on' : '')} aria-pressed={what === p} onClick={() => setWhat(what === p ? '' : p)}>{p}</button>)}</div>}
+          <button className="solid fgo" onClick={() => start(min, what.trim())}><Icon n="play" s={18} />Start</button></>}
+      <label className="fsnd"><input type="checkbox" checked={snd} onChange={e => { setSnd(e.target.checked); chime.set(e.target.checked); }} />Soft sound when time is up</label></section>
+    <section className="card fsum"><h3>Time you kept</h3><dl><div><dt>Today</dt><dd>{hm(sum(d => d === T))}</dd></div><div><dt>This week</dt><dd>{hm(sum(d => d >= w && d <= T))}</dd></div><div><dt>All time</dt><dd>{hm(sum(() => true))}</dd></div></dl><div className="bars" role="img" aria-label={`Last 14 days, ${hm(by.reduce((a, b) => a + b, 0))} in all`}>{d14.map((d, i) => <div key={d} title={`${shortDate(d)}, ${hm(by[i])}`}><i className={by[i] ? 'hit' : ''} style={{ height: `${by[i] / top * 100}%` }} /><small>{DAYS[dow(d)][0]}</small></div>)}</div>
+      {hist.map(f => <div className="hb" key={f.id}><b>{f.what || 'Focus'}</b><small>{hm(f.min)}, {f.date === T ? 'today' : shortDate(f.date)}</small><button className="ib sm" aria-label={`Remove ${f.what || 'Focus'}, ${hm(f.min)}`} onClick={() => set(q => { q.focus = q.focus.filter(x => x.id !== f.id); }, 'Removed')}><Icon n="x" s={14} /></button></div>)}{!hist.length && <p className="empty">Finished sessions gather here.</p>}{s.focus.length > 6 && <button className="link" onClick={() => setMore(!more)}>{more ? 'Show fewer' : 'Show more'}</button>}</section></main>;
+}
+/** The little clock that follows you to the other pages. */
+export function FocusPill({ go }: { go: () => void }) { const r = useFocus(); return r ? <button className="fpill" onClick={go} aria-label="Open the focus timer"><Icon n="focus" s={18} /><b>{mmss(leftMs(r))}</b></button> : null; }

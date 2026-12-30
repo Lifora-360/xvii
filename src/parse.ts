@@ -6,6 +6,9 @@ const D = '(?:sun|mon|tue|wed|thu|fri|sat)(?:day|s|sday|nesday|rs|rsday|r|urday)
 export function parseLine(raw: string, now = iso(new Date()), mins = new Date().getHours() * 60 + new Date().getMinutes()): Parsed | null {
   let s = ' ' + raw.trim().replace(/\s+/g, ' ') + ' ';
   if (!s.trim()) return null;
+  // slips and spoken forms, read as what was meant
+  s = s.replace(/\s(?:tomm?orr?ow|tomm?or?ow|tomoro|tomorrw|tmr|tmrw)(?=\s)/gi, ' tomorrow').replace(/\s(?:wensday|wednsday|wendesday|wedensday)(?=\s)/gi, ' wednesday').replace(/\s(?:firday|fridya|frday)(?=\s)/gi, ' friday').replace(/\s(?:thrusday|thursady|thurday)(?=\s)/gi, ' thursday').replace(/\s(?:tuseday|teusday|tuesady)(?=\s)/gi, ' tuesday').replace(/\s(?:saterday|satuday|saturady)(?=\s)/gi, ' saturday')
+    .replace(/\s(\d{1,2})([0-5]\d) ?(am|pm)(?=\s)/gi, ' $1:$2$3').replace(/\s(\d{1,2}(?:[:.]\d{2})?) (?:in the (morning|afternoon|evening)|at (night))(?=\s)/gi, (_, t, a, n) => ` ${t}${/morning/i.test(a || n) ? 'am' : 'pm'}`);
   let date: string | null = null, start: number | null = null, dur = 60, repeat: number[] | null = null, guess = false as boolean;
   const take = (re: RegExp, f: (m: RegExpMatchArray) => boolean | void) => { const m = s.match(re); if (m && f(m) !== false) s = s.replace(m[0], ' '); };
   take(/\sfor (\d+(?:\.\d+)?) ?(h|hrs?|hours?|m|mins?|minutes?)(?=\s)/i, m => { dur = Math.round(+m[1] * (/^h/i.test(m[2]) ? 60 : 1)); if (dur < 5 || dur > 1440) { dur = 60; return false; } });
@@ -13,6 +16,7 @@ export function parseLine(raw: string, now = iso(new Date()), mins = new Date().
   if (start === null) take(/\s(?:at )?([01]?\d|2[0-3]):([0-5]\d)(?=\s)/, m => { start = +m[1] * 60 + +m[2]; });
   if (start === null) take(/\s(?:at )?(noon|midday)(?=\s)/i, () => { start = 720; });
   if (start === null) take(/\sat (1[0-2]|[1-9])(?=\s)/i, m => { start = +m[1] % 12 * 60; guess = true; });
+  if (start === null) take(/\s(?:at )?(half past|quarter past|quarter to) (1[0-2]|[1-9])(?=\s)/i, m => { const k = m[1].toLowerCase(); start = (+m[2] % 12 * 60 + (k === 'half past' ? 30 : k === 'quarter past' ? 15 : -15) + 720) % 720; guess = true; });
   take(/\s(?:every ?day|daily)(?=\s)/i, () => { repeat = [0, 1, 2, 3, 4, 5, 6]; });
   if (!repeat) take(/\s(?:every weekday|on weekdays|weekdays)(?=\s)/i, () => { repeat = [1, 2, 3, 4, 5]; });
   if (!repeat) take(new RegExp(`\\s(every |on )?(${D}(?:(?:,? and |, ?| )${D})*)(?=\\s)`, 'i'), m => {

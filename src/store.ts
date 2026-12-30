@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { addDays, diffDays, dow, lastN, today, weekStart } from './dates';
 import { EX } from './data/exercises';
 import { SUBJECTS } from './data/upsc';
-export type Day = { water?: number; sleep?: number; move?: number; steps?: number; protein?: number; pages?: number; mood?: number; energy?: number; line?: string; grat?: string[] };
+export type Day = { water?: number; sleep?: number; move?: number; steps?: number; protein?: number; pages?: number; mood?: number; energy?: number; line?: string; note?: string; grat?: string[] };
 export type Habit = { id: string; name: string; tint: number; days: number[]; log: Record<string, 1> };
 export type Ev = { id: string; title: string; date: string; start: number; dur: number; repeat: number[] | null; done: Record<string, 1>; skip: Record<string, 1> };
 export type Task = { id: string; title: string; date: string | null; done: string | null; top?: string };
@@ -18,7 +18,7 @@ export type S = {
   look: { world: string; motion: boolean; word?: string };
   habits: Habit[]; events: Ev[]; tasks: Task[]; days: Record<string, Day>;
   targets: { water: number; sleep: number; move: number; steps: number; protein: number; pages: number };
-  book: string; since: { id: string; name: string; from: string; best: number }[]; nodes: Node[];
+  book: string; since: { id: string; name: string; from: string; best: number }[]; nodes: Node[]; focus: { id: string; date: string; min: number; what: string }[];
   gym: { unit: 'kg' | 'lb'; routines: Routine[]; log: Record<string, { name: string; ex: LEx[] }> }; study: Study;
 };
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -27,7 +27,7 @@ const R = (name: string, l: [string, number, number, number][]): Routine => ({ i
 export const fresh = (): S => ({
   v: 1, name: '', ready: false, sample: false, xp: 0, seenLevel: 1, mods: { world: true, body: true, study: false, maps: true }, look: { world: 'auto', motion: true },
   habits: ['Move for 30 minutes', 'Read before bed', 'Phone down by 10', 'Plan tomorrow'].map((name, i) => ({ id: 'h' + i, name, tint: i, days: ALL, log: {} })),
-  events: [], tasks: [], days: {}, targets: { water: 8, sleep: 8, move: 30, steps: 8000, protein: 120, pages: 20 }, book: '', since: [],
+  events: [], tasks: [], days: {}, targets: { water: 8, sleep: 8, move: 30, steps: 8000, protein: 120, pages: 20 }, book: '', since: [], focus: [],
   nodes: [{ id: 'root', parent: null, title: 'My year' }, ...['Health', 'Work', 'People', 'Money', 'Adventure'].map((title, i) => ({ id: 'b' + i, parent: 'root', title }))],
   gym: { unit: 'kg', routines: [R('Push day', [['Bench press', 3, 8, 40], ['Overhead press', 3, 8, 25], ['Incline dumbbell press', 3, 10, 14], ['Lateral raise', 3, 12, 6], ['Rope pushdown', 3, 12, 15]]), R('Pull day', [['Deadlift', 3, 5, 60], ['Lat pulldown', 3, 10, 40], ['Barbell row', 3, 8, 35], ['Face pull', 3, 12, 12], ['Barbell curl', 3, 10, 20]]), R('Leg day', [['Back squat', 4, 6, 50], ['Romanian deadlift', 3, 8, 40], ['Leg press', 3, 10, 90], ['Leg curl', 3, 12, 25], ['Calf raise', 4, 12, 40]]), R('Arm day', [['Barbell curl', 3, 12, 20], ['Skull crusher', 3, 10, 18], ['Hammer curl', 3, 12, 10], ['Rope pushdown', 3, 12, 15]]), R('Core', [['Plank', 3, 45, 0], ['Hanging leg raise', 3, 10, 0], ['Cable crunch', 3, 12, 20], ['Russian twist', 3, 20, 5]])], log: {} },
   study: { exam: '2027-05-23', target: 240, optional: { name: '', topics: [] }, topics: {}, cards: {}, sessions: [], mocks: [], mistakes: {}, marks: {}, answers: [], notes: [] },
@@ -41,6 +41,8 @@ export function sample(name: string, study: boolean): S {
     if (d < T) s.days[d] = { water: 4 + Math.floor(r() * 5), sleep: +(5.8 + r() * 2.6).toFixed(2), move: Math.floor(r() * 6) * 10, steps: 3500 + Math.floor(r() * 7000), protein: 60 + Math.floor(r() * 7) * 10, pages: Math.floor(r() * 26), mood: 2 + Math.floor(r() * 3.6 + (r() > .5 ? .4 : 0)), energy: 2 + Math.floor(r() * 3.4) }; });
   const L = ['Good day. Got the hard thing done before lunch.', 'Slept badly, still moved. That counts.', 'Long walk by the water. Clear head.', 'Dinner with old friends, laughed a lot.', 'Slow start, strong finish.'];
   L.forEach((l, i) => { s.days[addDays(T, -1 - i)].line = l; });
+  s.days[addDays(T, -1)].note = 'The meeting I was dreading took ten minutes. I had carried it around for a week.\n\nWalked home the long way after.';
+  lastN(12).forEach((d, i) => { if (d < T && i % 3 !== 1) s.focus.push({ id: 's' + i, date: d, min: [25, 50, 50, 90][i % 4], what: ['Deep work', 'Reading', 'Send the proposal'][i % 3] }); });
   s.days[addDays(T, -1)].grat = ['Filter coffee', 'A quiet morning', 'Amma’s call'];
   s.days[T] = { water: 3, sleep: 6.5, move: 0, steps: 2400, protein: 40, pages: 0 }; s.habits[0].log[T] = 1; s.habits[2].log[T] = 1; s.book = 'Atomic Habits';
   const W = weekStart(T), E = (title: string, date: string, start: number, dur: number, repeat: number[] | null = null) => s.events.push({ id: uid(), title, date, start, dur, repeat, done: {}, skip: {} });
