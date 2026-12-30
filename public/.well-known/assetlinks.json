@@ -1,0 +1,1 @@
+[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "android_app", "package_name": "app.xvii.life", "sha256_cert_fingerprints": ["5A:DE:AE:81:12:DB:46:5E:83:13:67:94:3A:9D:C7:2F:EB:18:C0:B1:E7:D5:F4:A4:DC:8E:7F:A4:AC:AD:43:7C"] } }]
