@@ -99,3 +99,7 @@ main{padding:calc(60px + var(--top,0px)) 14px calc(116px + env(safe-area-inset-b
 .ev.held{opacity:0!important}
 .chip.big{font:600 16px/1 Inter,system-ui,sans-serif;min-height:46px;padding:0 20px;letter-spacing:0}
 .dock{background:var(--sheet)!important}
+
+.fld{display:grid;gap:6px;font-size:14px;font-weight:550}.fld input,.linkb input{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:inherit;padding:0 14px;font-size:16px}.fld input[readonly]{opacity:.7}
+.door .row{flex-wrap:wrap}.err{color:#ffb9a3}.fine{font-size:14px;line-height:1.45;opacity:.8}.frow{flex-wrap:wrap;padding:8px 0}.frow small{margin-right:auto}.linkb{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--field)}
+.wait{min-height:100dvh;display:grid;place-items:center;font:600 44px/1 Corm,serif;letter-spacing:.06em;animation:in 1s}

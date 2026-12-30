@@ -1,0 +1,8 @@
+// Runs the website and its API on this computer: DATABASE_URL=... SETUP_CODE=... node server/local.js
+import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join, normalize } from 'node:path'; import pg from 'pg';
+import { cookiesOf, makeApi, pgDb } from './core.js';
+const run = makeApi({ db: pgDb(new pg.Pool({ connectionString: process.env.DATABASE_URL })), setup: process.env.SETUP_CODE, secure: false });
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+http.createServer(async (q, s) => { const u = new URL(q.url, 'http://x');
+  if (u.pathname.startsWith('/api/')) { const b = []; for await (const c of q) b.push(c); let body; try { body = b.length ? JSON.parse(Buffer.concat(b)) : undefined; } catch { /* unreadable */ } const o = await run({ method: q.method, op: u.pathname.slice(5), query: Object.fromEntries(u.searchParams), headers: q.headers, cookies: cookiesOf(q.headers.cookie), body, ip: String(q.headers['x-test-ip'] || q.socket.remoteAddress) }); if (o.cookie) s.setHeader('Set-Cookie', o.cookie); s.writeHead(o.status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return s.end(JSON.stringify(o.body)); }
+  const f = join('dist', normalize(u.pathname === '/' ? '/index.html' : u.pathname)); try { const d = await readFile(f); s.writeHead(200, { 'Content-Type': T[extname(f)] || 'application/octet-stream' }); s.end(d); } catch { s.writeHead(404); s.end(); } }).listen(+process.env.PORT || 5188, '127.0.0.1');

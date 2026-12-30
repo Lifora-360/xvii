@@ -67,14 +67,20 @@ let saveFailed = false;
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); saveFailed = false; } catch { saveFailed = true; } };
 export const storageOk = () => !saveFailed;
 const emit = () => { persist(); subs.forEach(f => f()); };
+const edits = new Set<() => void>();
+/** Called when the person changes something, not when a sync does. */
+export const onChange = (f: () => void) => { edits.add(f); };
+const edited = () => edits.forEach(f => f());
+/** Put in a synced copy. Undo would bring back an older one, so it goes. */
+export const swap = (s: S) => { state = s; undo = null; toastSubs.forEach(f => f('', false)); emit(); };
 export const get = () => state;
-export const replace = (s: S) => { state = s; undo = null; emit(); };
+export const replace = (s: S) => { state = s; undo = null; emit(); edited(); };
 /** Edit a structured copy of the state; pass a message to offer Undo. */
-export function set(fn: (d: S) => void, msg?: string) { const prev = state, d = structuredClone(state); fn(d); state = d; if (msg) { undo = { s: prev, msg }; toastSubs.forEach(f => f(msg, true)); } else if (undo) { undo = null; toastSubs.forEach(f => f('', false)); } emit(); }
+export function set(fn: (d: S) => void, msg?: string) { const prev = state, d = structuredClone(state); fn(d); state = d; if (msg) { undo = { s: prev, msg }; toastSubs.forEach(f => f(msg, true)); } else if (undo) { undo = null; toastSubs.forEach(f => f('', false)); } emit(); edited(); }
 const toastSubs = new Set<(m: string, u: boolean) => void>();
 export const onToast = (f: (m: string, u: boolean) => void) => { toastSubs.add(f); return () => { toastSubs.delete(f); }; };
 export const toast = (m: string) => toastSubs.forEach(f => f(m, false));
-export const doUndo = () => { if (undo) { state = undo.s; undo = null; emit(); } };
+export const doUndo = () => { if (undo) { state = undo.s; undo = null; emit(); edited(); } };
 export const useS = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, get);
 if (typeof window !== 'undefined') window.addEventListener('storage', e => { if (e.key === KEY && e.newValue) try { state = hydrate(JSON.parse(e.newValue)); subs.forEach(f => f()); } catch { /* keep current */ } });
 /* ---------- things worked out from the data ---------- */
